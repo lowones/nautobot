@@ -1,0 +1,16 @@
+---
+nautobot_version: "3.1-py3.12"
+postgres_version: "16-alpine"
+redis_version: "7-alpine"
+
+nautobot_dir: /opt/nautobot
+nautobot_user: nautobot
+
+# Non-secret app config
+nautobot_db_name: nautobot
+nautobot_db_user: nautobot
+nautobot_redis_host: redis
+nautobot_redis_port: 6379
+nautobot_allowed_hosts: "*"
+nautobot_superuser_name: admin
+nautobot_superuser_email: admin@homelab.local

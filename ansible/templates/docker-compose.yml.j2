@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:{{ postgres_version }}
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U {{ nautobot_db_user }}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:{{ redis_version }}
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
+  nautobot:
+    image: ghcr.io/nautobot/nautobot:{{ nautobot_version }}
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  celery_worker:
+    image: ghcr.io/nautobot/nautobot:{{ nautobot_version }}
+    restart: unless-stopped
+    env_file: .env
+    command: nautobot-server celery worker --loglevel INFO
+    depends_on:
+      - nautobot
+
+  celery_beat:
+    image: ghcr.io/nautobot/nautobot:{{ nautobot_version }}
+    restart: unless-stopped
+    env_file: .env
+    command: nautobot-server celery beat --loglevel INFO
+    depends_on:
+      - nautobot
+
+volumes:
+  postgres_data:
+  redis_data:
